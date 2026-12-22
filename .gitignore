@@ -1,0 +1,7 @@
+# Environment variables and credentials
+.env
+.env.*
+!.env.example
+
+# Alertmanager SMTP password
+alertmanager/smtp_password
