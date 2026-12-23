@@ -2,33 +2,31 @@
 
 A real-world Linux infrastructure monitoring and alerting project deployed on **AWS EC2** using Prometheus, Grafana, Node Exporter, Docker Compose and Alertmanager.
 
-The project monitors Linux server health, visualizes infrastructure metrics through Grafana dashboards, and sends email notifications when disk usage exceeds a configured threshold.
+This project monitors Linux server health, visualizes infrastructure metrics through Grafana dashboards, and sends Gmail notifications when disk utilization exceeds a configured threshold.
 
-## Project Overview
+## Project Architecture
+
+The following architecture illustrates the complete monitoring and alerting implementation, including the AWS infrastructure, monitoring services, Grafana dashboards and Gmail notifications.
+
+![Linux Disk Space Monitoring Architecture](screenshots/00-linux-disk-space-monitoring-architecture.png)
+
+## 1. Project Overview
 
 This project implements a centralized monitoring solution for an Ubuntu Linux server running on AWS EC2.
 
-Node Exporter collects system-level metrics, Prometheus scrapes and stores the metrics, Grafana visualizes infrastructure performance, and Alertmanager handles email notifications when configured alert conditions are triggered.
+Node Exporter collects system-level metrics, Prometheus scrapes and stores metrics, Grafana visualizes infrastructure performance, and Alertmanager manages email notifications when configured alert conditions are triggered.
 
-## Architecture
+### AWS EC2 Infrastructure
 
-```mermaid
-flowchart TD
-    A[AWS EC2 - Ubuntu Linux]
-    B[Node Exporter]
-    C[Prometheus]
-    D[Grafana Dashboard]
-    E[Alertmanager]
-    F[Gmail Notifications]
+![AWS EC2 Infrastructure](screenshots/01-ec2-infrastructure-baseline.png)
 
-    A --> B
-    B --> C
-    C --> D
-    C --> E
-    E --> F
-```
+### Root Filesystem Capacity
 
-## Technology Stack
+The EC2 instance's root filesystem capacity and storage baseline are verified before monitoring.
+
+![Root Filesystem Capacity](screenshots/02-root-filesystem-capacity.png)
+
+## 2. Technology Stack
 
 | Technology | Purpose |
 |---|---|
@@ -42,29 +40,95 @@ flowchart TD
 | Alertmanager | Alert management and notifications |
 | Gmail SMTP | Email notifications |
 
-## Monitoring Capabilities
+### Docker Environment
 
-The Grafana dashboard provides real-time visibility into the following infrastructure metrics:
+Docker Engine and Docker Compose versions used in the project.
 
-### Disk Monitoring
-- Root filesystem disk utilization
-- Available disk space
-- Total disk capacity
+![Docker Environment Versions](screenshots/03-docker-environment-versions.png)
 
-### System Monitoring
-- CPU utilization
-- Memory utilization
-- System load average (1 minute)
+## 3. Project Structure
 
-### Network Monitoring
-- Incoming network traffic
-- Outgoing network traffic
+```text
+Linux-Disk-Space-Monitoring/
+│
+├── alertmanager/
+│   ├── alertmanager.yml
+│   └── smtp_password          # Excluded from Git
+│
+├── grafana/
+│   └── dashboards/
+│
+├── prometheus/
+│   ├── alerts.yml
+│   └── prometheus.yml
+│
+├── screenshots/
+│
+├── .gitignore
+├── .env                       # Excluded from Git
+├── .env.example
+├── docker-compose.yml
+└── README.md
+```
 
-## Alerting Configuration
+## 4. Deployment and Container Verification
+
+The monitoring stack is deployed using Docker Compose.
+
+### Running Monitoring Containers
+
+All four monitoring services run as Docker containers.
+
+The following screenshot shows the running containers:
+
+![Docker Containers Running](screenshots/04-docker-containers-running.png)
+
+Services:
+
+- Prometheus
+- Grafana
+- Node Exporter
+- Alertmanager
+
+## 5. Prometheus Target Monitoring
+
+Prometheus continuously collects metrics from the configured targets.
+
+Both Prometheus and Node Exporter should show an UP state under **Status → Targets**.
+
+![Prometheus Targets UP](screenshots/05-prometheus-targets-up.png)
+
+## 6. Grafana Monitoring Dashboard
+
+The Grafana dashboard provides real-time visibility into Linux infrastructure performance.
+
+### 6.1 Disk Space Monitoring
+
+Monitors:
+
+- Root filesystem disk utilization.
+- Available disk space.
+- Total disk capacity.
+
+The baseline dashboard displays normal filesystem utilization.
+
+![Grafana Disk Monitoring](screenshots/06-grafana-baseline-dashboard.png)
+
+### 6.2 CPU, Memory and System Load Monitoring
+
+The dashboard provides visibility into:
+
+- CPU utilization.
+- Memory utilization.
+- System load average (1 minute).
+
+These metrics help monitor overall Linux server health and resource consumption.
+
+## 7. Alerting Configuration
 
 A Prometheus alert rule named `HighDiskUsage` monitors root filesystem utilization.
 
-**Alert configuration:**
+### Alert Configuration
 
 | Parameter | Configuration |
 |---|---|
@@ -76,7 +140,7 @@ A Prometheus alert rule named `HighDiskUsage` monitors root filesystem utilizati
 | Severity | Warning |
 | Notification | Gmail via Alertmanager |
 
-**Alert workflow:**
+### Alert Workflow
 
 1. Prometheus continuously evaluates disk utilization.
 2. When disk usage remains above 80% for 1 minute, the alert enters the firing state.
@@ -84,121 +148,55 @@ A Prometheus alert rule named `HighDiskUsage` monitors root filesystem utilizati
 4. Gmail sends an email notification.
 5. When disk utilization returns below the threshold, the alert resolves and a resolved notification is sent.
 
-## Project Structure
+### 7.1 Prometheus High Disk Usage Alert
 
-```text
-Linux-Disk-Space-Monitoring/
-│
-├── alertmanager/
-│   ├── alertmanager.yml
-│   └── smtp_password          # Excluded from Git
-│
-├── prometheus/
-│   ├── alerts.yml
-│   └── prometheus.yml
-│
-├── grafana/
-│   └── dashboards/
-│
-├── screenshots/
-│
-├── .gitignore
-├── .env                       # Excluded from Git
-├── .env.example
-├── docker-compose.yml
-└── README.md
-```
+Prometheus successfully detects the high disk utilization condition and changes the alert state to firing.
 
-## Deployment Guide
+![Prometheus High Disk Usage Firing](screenshots/07-prometheus-high-disk-usage-firing-above-80-percent.png)
 
-### 1. Prerequisites
+### 7.2 High Disk Usage Testing
 
-- AWS account
-- Ubuntu Linux EC2 instance
-- Docker Engine
-- Docker Compose plugin
-- Git
+A controlled disk utilization test was performed to validate the alert threshold.
 
-### 2. Clone the Repository
+Disk utilization increased to approximately 85%, triggering the configured alert.
 
-```bash
-git clone https://github.com/Irfan-devops1/Linux-Disk-Space-Monitoring.git
+![Disk Usage Spike](screenshots/08-grafana-disk-usage-spike-85-percent.png)
 
-cd Linux-Disk-Space-Monitoring
-```
+### 7.3 Gmail Alert Notification
 
-### 3. Configure Environment Variables
+Alertmanager successfully delivered a Gmail notification when disk utilization exceeded the configured threshold.
 
-Create a `.env` file in the project root directory.
+![Gmail High Disk Usage Alert](screenshots/09-gmail-high-disk-usage-alert-85-percent.png)
 
-```bash
-vim .env
-```
+### 7.4 Disk Usage Recovery
 
-Add the following configuration:
+Temporary disk test files were removed, and filesystem utilization returned to its normal baseline of approximately 28%.
 
-```env
-SMTP_USERNAME=your_gmail_address
-SMTP_PASSWORD=your_gmail_app_password
-GRAFANA_ADMIN_PASSWORD=your_strong_password
-```
+![Disk Usage Recovery](screenshots/10-grafana-disk-usage-recovered-28-percent.png)
 
-Save the file.
+### 7.5 Gmail Resolved Notification
 
-**Security:** Never upload `.env` or SMTP credentials to GitHub.
+After disk utilization returned below the threshold, Prometheus resolved the alert and Alertmanager delivered a recovery notification.
 
-### 4. Start Monitoring Services
+![Gmail Resolved Notification](screenshots/11-gmail-high-disk-usage-resolved.png)
 
-```bash
-docker compose up -d
-```
+## 8. Validation and Testing
 
-### 5. Verify Running Containers
-
-```bash
-docker compose ps
-```
-
-### 6. Access Grafana
-
-Open the following address in your browser:
-
-```text
-http://YOUR_EC2_PUBLIC_IP:3000
-```
-
-Log in using the Grafana admin credentials configured in your `.env` file.
-
-### 7. Access Prometheus
-
-Prometheus is bound to localhost on the EC2 instance. To access it securely from your local computer, create an SSH tunnel:
-
-```bash
-ssh -i "your-key.pem" -L 9090:127.0.0.1:9090 ubuntu@YOUR_EC2_PUBLIC_IP
-```
-
-Open:
-
-```text
-http://localhost:9090
-```
-
-## Validation and Testing
-
-The project was tested using controlled disk utilization changes.
+The project was tested using controlled infrastructure utilization changes.
 
 The following scenarios were verified:
 
 - Normal disk utilization monitoring.
 - Disk usage increased above the configured 80% threshold.
 - Prometheus alert transitioned to the firing state.
-- Gmail notification successfully received.
+- Gmail firing notification successfully received.
 - Disk usage returned to normal after removing temporary test files.
 - Prometheus alert transitioned to the resolved state.
 - Gmail resolved notification successfully received.
-- CPU, memory, system load and network traffic metrics displayed in Grafana.
+- CPU, memory and system load metrics displayed in Grafana.
+- Incoming and outgoing network traffic displayed in Grafana.
 
-## Security Considerations
+## 9. Security Considerations
 
 - Credentials stored in environment variables.
 - `.env` excluded using `.gitignore`.
@@ -207,24 +205,7 @@ The following scenarios were verified:
 - Grafana access restricted through AWS Security Group rules.
 - No private keys or application credentials committed to the repository.
 
-## Screenshots
-
-Screenshots of the deployed infrastructure, monitoring dashboards and alert testing will be added in this section.
-
-| Screenshot | Description |
-|---|---|
-| `01-ec2-infrastructure-baseline.png` | EC2 infrastructure and baseline |
-| `02-prometheus-targets-up.png` | Prometheus targets showing UP |
-| `03-grafana-baseline-dashboard.png` | Initial Grafana dashboard |
-| `07-prometheus-high-disk-usage-firing-80-percent.png` | Prometheus firing alert |
-| `08-grafana-disk-usage-spike-85-percent.png` | Disk utilization above 80% |
-| `09-gmail-high-disk-usage-alert-85-percent.png` | Gmail firing notification |
-| `10-grafana-disk-usage-recovered-28-percent.png` | Disk utilization recovery |
-| `11-gmail-high-disk-usage-resolved.png` | Gmail resolved notification |
-| `12-grafana-linux-complete-monitoring-dashboard.png` | Complete monitoring dashboard |
-| `13-grafana-network-traffic-monitoring.png` | Incoming and outgoing traffic |
-
-## Key Learning Outcomes
+## 10. Key Learning Outcomes
 
 - AWS EC2 infrastructure deployment and management.
 - Linux server administration and monitoring.
@@ -237,10 +218,34 @@ Screenshots of the deployed infrastructure, monitoring dashboards and alert test
 - Infrastructure troubleshooting and resource utilization testing.
 - Monitoring and alert lifecycle validation.
 
-## Future Improvements
+## 11. Complete Monitoring Dashboard
+
+The complete Grafana dashboard brings together Linux infrastructure metrics in a single monitoring interface.
+
+![Complete Grafana Monitoring Dashboard](screenshots/12-grafana-linux-complete-monitoring-dashboard.png)
+
+## 12. Network Traffic Monitoring
+
+Network traffic monitoring provides visibility into incoming and outgoing network activity using Node Exporter metrics and PromQL queries.
+
+**Incoming traffic:**
+
+```promql
+rate(node_network_receive_bytes_total{device="eth0"}[1m])
+```
+
+**Outgoing traffic:**
+
+```promql
+rate(node_network_transmit_bytes_total{device="eth0"}[1m])
+```
+
+![Network Traffic Monitoring](screenshots/13-grafana-network-traffic-monitoring.png)
+
+## 13. Future Improvements
 
 - Add additional Linux servers for centralized monitoring.
-- Configure more CPU and memory alert rules.
+- Configure additional CPU and memory alert rules.
 - Implement automated deployment of monitoring infrastructure.
 - Add persistent storage and monitoring data retention improvements.
 - Introduce additional dashboards and infrastructure health checks.
@@ -250,14 +255,15 @@ Screenshots of the deployed infrastructure, monitoring dashboards and alert test
 ## Author
 
 **Irfan Ahmad**
+
 **DevOps Engineer**
 
 - GitHub: https://github.com/Irfan-devops1
 - Project Repository: https://github.com/Irfan-devops1/Linux-Disk-Space-Monitoring
-- Portfolio: https://irfan-devops1.github.io/
 - LinkedIn: https://www.linkedin.com/in/irfan-ahmad-1b52098b/
-- Email: irfanhmd448@gmail.com
 
 **Project:** Linux Disk Space Monitoring & Alerting
+
 **Cloud Platform:** Amazon Web Services (AWS)
+
 **Monitoring Stack:** Prometheus, Grafana, Node Exporter and Alertmanager
