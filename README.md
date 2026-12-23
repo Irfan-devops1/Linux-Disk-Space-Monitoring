@@ -10,6 +10,10 @@ The following architecture illustrates the complete monitoring and alerting impl
 
 ![Linux Disk Space Monitoring Architecture](screenshots/00-linux-disk-space-monitoring-architecture.png)
 
+## Installation Guide
+
+For complete deployment instructions, including AWS EC2 prerequisites, Docker installation, configuration, monitoring setup and alert testing, see the [INSTALLATION-GUIDE.md](INSTALLATION-GUIDE.md).
+
 ## 1. Project Overview
 
 This project implements a centralized monitoring solution for an Ubuntu Linux server running on AWS EC2.
@@ -242,15 +246,6 @@ rate(node_network_transmit_bytes_total{device="eth0"}[1m])
 
 ![Network Traffic Monitoring](screenshots/13-grafana-network-traffic-monitoring.png)
 
-## 13. Future Improvements
-
-- Add additional Linux servers for centralized monitoring.
-- Configure additional CPU and memory alert rules.
-- Implement automated deployment of monitoring infrastructure.
-- Add persistent storage and monitoring data retention improvements.
-- Introduce additional dashboards and infrastructure health checks.
-
----
 
 ## Author
 
