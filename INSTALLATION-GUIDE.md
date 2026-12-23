@@ -131,8 +131,6 @@ Change to the project directory:
 cd Linux-Disk-Space-Monitoring
 ```
 
-**Note:** This repository is private. Authenticate using a GitHub account that has permission to access it.
-
 ## 6. Configure Environment Variables
 
 Create the environment configuration file from the example:
